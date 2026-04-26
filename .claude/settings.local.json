@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash \"C:/Users/Usuario/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/Usuario/OneDrive/Desktop/sololevelingapp\")",
+      "Bash(git init *)",
+      "Bash(npm create *)",
+      "Bash(yes)",
+      "Bash(mv README.md eslint.config.js index.html package.json tsconfig.app.json tsconfig.json tsconfig.node.json vite.config.ts ../../)",
+      "Bash(mv public *)",
+      "Bash(npm install *)",
+      "Bash(timeout 8 npm run dev)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}
