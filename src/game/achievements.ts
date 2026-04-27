@@ -57,8 +57,12 @@ async function evaluateCondition(c: AchievementCondition): Promise<boolean> {
       const total = weeks.reduce((sum, w) => sum + w.missions.filter((m) => m.completed).length, 0);
       return total >= c.count;
     }
-    case 'bossesDefeated':
-      return (await db.bosses.where('defeated').equals(1).count()) >= c.count;
+    case 'bossesDefeated': {
+      // Note: 'defeated' is not an indexed field in the Dexie schema, so we
+      // toArray + filter instead of using .where().equals().count()
+      const all = await db.bosses.toArray();
+      return all.filter((b) => b.defeated).length >= c.count;
+    }
     case 'photosTaken': {
       const bosses = await db.bosses.toArray();
       return bosses.filter((b) => !!b.photoFrontUri).length >= c.count;
