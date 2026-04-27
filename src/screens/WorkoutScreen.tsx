@@ -30,6 +30,7 @@ export function WorkoutScreen() {
   const { showXP, showAchievement, showCinematic } = useNotifications();
 
   const todayWorkout = getTodaysWorkout();
+  const [mode, setMode] = useState<'gym' | 'home' | null>(null);
   const [exerciseIdx, setExerciseIdx] = useState(0);
   const [setIdx, setSetIdx] = useState(0);
   const [logs, setLogs] = useState<ExerciseLog[]>([]);
@@ -40,7 +41,11 @@ export function WorkoutScreen() {
   const [suggestedWeight, setSuggestedWeight] = useState<number>(0);
   const [startTime] = useState(Date.now());
 
-  const planEx = todayWorkout?.exercises[exerciseIdx];
+  // The active exercise list depends on mode (gym uses .exercises, home uses .homeExercises)
+  const exercises = todayWorkout
+    ? (mode === 'home' ? todayWorkout.homeExercises : todayWorkout.exercises)
+    : [];
+  const planEx = exercises[exerciseIdx];
   const currentExId = planEx ? (exerciseOverrides[exerciseIdx] ?? planEx.exerciseId) : null;
 
   useEffect(() => {
@@ -48,10 +53,49 @@ export function WorkoutScreen() {
     suggestWeight(currentExId, planEx.setSpec.weightKg).then(setSuggestedWeight);
   }, [currentExId, planEx]);
 
-  if (!todayWorkout || !planEx || !currentExId) {
+  if (!todayWorkout) {
     return (
       <div className="p-8 text-center">
         <h1 className="text-xl text-white">Hoy no es día de gym</h1>
+        <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 border border-cyan-mid text-cyan-glow">VOLVER</button>
+      </div>
+    );
+  }
+
+  // Mode selector: shown before any exercise loads
+  if (mode === null) {
+    return (
+      <div className="min-h-screen p-4 max-w-md mx-auto flex flex-col items-center justify-center">
+        <div className="text-[10px] tracking-widest text-cyan-glow mb-2">⚠ ELEGIR MODO DE ENTRENAMIENTO</div>
+        <div className="text-2xl font-bold text-white mb-1 font-rajdhani">"{todayWorkout.name}"</div>
+        <div className="text-xs text-white/60 mb-6">{todayWorkout.exercises.length} ejercicios · ~75 min</div>
+        <div className="space-y-3 w-full">
+          <button
+            onClick={() => setMode('gym')}
+            className="w-full border-2 border-cyan-mid bg-cyan-deep/30 hover:bg-cyan-deep/50 p-4 text-left"
+          >
+            <div className="text-2xl">🏋️</div>
+            <div className="text-base text-white font-bold font-rajdhani">MODO GYM</div>
+            <div className="text-xs text-cyan-glow">Plan completo en STARPLUS · barras + máquinas</div>
+          </button>
+          <button
+            onClick={() => setMode('home')}
+            className="w-full border-2 border-purple-500 bg-purple-900/30 hover:bg-purple-900/50 p-4 text-left"
+          >
+            <div className="text-2xl">🏠</div>
+            <div className="text-base text-white font-bold font-rajdhani">MODO CASA</div>
+            <div className="text-xs text-purple-300">Versión casera · peso corporal + mancuernas · misma función</div>
+          </button>
+        </div>
+        <button onClick={() => navigate('/')} className="mt-6 text-xs text-cyan-glow underline">cancelar</button>
+      </div>
+    );
+  }
+
+  if (!planEx || !currentExId) {
+    return (
+      <div className="p-8 text-center">
+        <h1 className="text-xl text-white">Sin ejercicios para hoy</h1>
         <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 border border-cyan-mid text-cyan-glow">VOLVER</button>
       </div>
     );
@@ -91,7 +135,7 @@ export function WorkoutScreen() {
       setResting(true);
     } else {
       // Move to next exercise
-      if (exerciseIdx + 1 < todayWorkout.exercises.length) {
+      if (exerciseIdx + 1 < exercises.length) {
         setExerciseIdx(exerciseIdx + 1);
         setSetIdx(0);
         setResting(false);
@@ -114,6 +158,7 @@ export function WorkoutScreen() {
       warmupDone: true,
       cooldownDone: true,
       photoTaken: false,
+      mode: mode ?? 'gym',
     };
     const xpEarned = SESSION_BONUS + finalLogs.reduce((sum, e) => sum + e.sets.length * SET_XP, 0);
     session.xpEarned = xpEarned;
@@ -152,7 +197,7 @@ export function WorkoutScreen() {
   return (
     <div className="min-h-screen p-4 max-w-md mx-auto pb-8">
       <div className="text-center text-[10px] tracking-widest text-cyan-glow">
-        EJERCICIO {exerciseIdx + 1} / {todayWorkout.exercises.length}
+        EJERCICIO {exerciseIdx + 1} / {exercises.length} · {mode === 'home' ? '🏠 MODO CASA' : '🏋️ MODO GYM'}
       </div>
       <div className="text-center text-base font-semibold text-white mt-1 font-rajdhani">
         {currentEx.name.toUpperCase()}
@@ -176,7 +221,7 @@ export function WorkoutScreen() {
 
       <div className="mt-4">
         <div className="text-[10px] tracking-widest text-cyan-glow">PRÓXIMOS</div>
-        {todayWorkout.exercises.slice(exerciseIdx + 1).map((e, i) => {
+        {exercises.slice(exerciseIdx + 1).map((e, i) => {
           const ex = EXERCISES.find((x) => x.id === e.exerciseId);
           return (
             <div key={i} className="text-xs text-white/70 py-1">

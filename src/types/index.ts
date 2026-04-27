@@ -54,6 +54,7 @@ export type WorkoutSession = {
   warmupDone: boolean;
   cooldownDone: boolean;
   photoTaken: boolean;
+  mode: 'gym' | 'home';
 };
 
 export type PR = {

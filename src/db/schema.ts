@@ -30,6 +30,23 @@ export class GameDB extends Dexie {
       systemMessages: 'category',
       settings: 'id',
     });
+    // v2: add `mode` field to existing sessions (default 'gym' for back-compat)
+    this.version(2).stores({
+      player: 'id',
+      dailyLogs: 'date',
+      sessions: 'id, date',
+      prs: '[exerciseId+date], exerciseId',
+      weeklyMissions: 'weekStart',
+      achievements: 'id, category, tier, unlockedAt',
+      masteries: 'exerciseId',
+      bosses: 'monthYear',
+      systemMessages: 'category',
+      settings: 'id',
+    }).upgrade((tx) =>
+      tx.table('sessions').toCollection().modify((s) => {
+        if (!s.mode) s.mode = 'gym';
+      })
+    );
   }
 }
 
