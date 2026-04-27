@@ -4,6 +4,7 @@ import { usePlayerStore } from './store/playerStore';
 import { useSettingsStore } from './store/settingsStore';
 import { NotificationProvider } from './components/system/NotificationProvider';
 import { OnboardingScreen } from './screens/OnboardingScreen';
+import { HomeScreen } from './screens/HomeScreen';
 
 const Placeholder = ({ name }: { name: string }) => (
   <div className="p-8"><h1 className="text-2xl text-white">[{name}]</h1></div>
@@ -18,7 +19,7 @@ export default function App() {
   return (
     <NotificationProvider>
       <Routes>
-        <Route path="/" element={<Placeholder name="HOME" />} />
+        <Route path="/" element={<HomeScreen />} />
         <Route path="/workout" element={<Placeholder name="WORKOUT" />} />
         <Route path="/stats" element={<Placeholder name="STATS" />} />
         <Route path="/achievements" element={<Placeholder name="ACHIEVEMENTS" />} />
