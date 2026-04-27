@@ -455,7 +455,69 @@ Cargas iniciales conservadoras, progresión lineal +2.5kg/semana en compounds si
 
 Cada ejercicio tiene una lista de **3-5 alternativas** que cumplen función similar. UI: botón 🔄 al lado del ejercicio → modal con opciones → selección persistente para tu plan personal. Reversible.
 
-### 6.6 Info del ejercicio
+### 6.6 Modo Casa (Home Mode)
+
+Cada uno de los 3 días de gym tiene una **versión casera paralela** usando peso corporal + mancuernas (el usuario tiene en casa). Pensado para días en los que no puede ir a STARPLUS.
+
+**UX:**
+- Al iniciar una sesión de gym, primero aparece un toggle: **🏋️ Modo gym** (default) / **🏠 Modo casa**
+- La elección persiste **solo para esa sesión**. La próxima vez vuelve a default gym.
+- Una vez dentro de la sesión, los ejercicios mostrados ya son los del modo elegido. El botón 🔄 (swap por ejercicio) sigue funcionando dentro del modo activo.
+
+**Reglas de XP/stats:**
+- XP por serie/sesión = idéntico al gym (no se penaliza).
+- El stat principal sube igual (push es push, pull es pull, sin importar el equipo).
+- PRs: se trackean **por ejercicio**, así un PR de pushup-decline es independiente de uno de press banca con barra. Cada ejercicio tiene su propia historia.
+- La sesión cuenta como "día de gym cumplido" — no rompe racha ni dispara penalty.
+
+**Mapeo gym → home (cada día):**
+
+#### Día 1 · "Forjar Acero" (Tren Superior)
+
+| Gym | Home |
+|-----|------|
+| Press banca con barra | Pushups (decline si necesita más intensidad) |
+| Remo con barra | Remo unilateral con mancuerna |
+| Press militar mancuernas | Press militar mancuernas (igual) |
+| Jalón al pecho polea | Remo inclinado con mancuernas (mismo patrón pull horizontal) |
+| Curl bíceps mancuernas | Curl bíceps mancuernas (igual) |
+| Extensión tríceps polea | Extensión tríceps overhead con mancuerna |
+| Plancha frontal | Plancha frontal (igual) |
+
+#### Día 2 · "Pilares de Titán" (Tren Inferior)
+
+| Gym | Home |
+|-----|------|
+| Sentadilla con barra | Sentadilla goblet con mancuerna |
+| Peso muerto rumano con barra | Peso muerto rumano con mancuernas |
+| Prensa de pierna 45° | Búlgaras con mancuerna (split squat unilateral) |
+| Curl femoral en máquina | Glute bridge con marcha (single-leg) |
+| Hip thrust en banco | Glute bridge con mancuerna sobre cadera |
+| Elevación de talones (máquina) | Elevación de talones de pie en escalón |
+| Crunch en banco declinado | Crunch en suelo |
+
+#### Día 3 · "Caza al Reloj" (Full body + cardio)
+
+| Gym | Home |
+|-----|------|
+| Press inclinado mancuernas | Pushups con pies elevados (decline) |
+| Remo unilateral mancuerna | Remo unilateral mancuerna (igual) |
+| Sentadilla goblet | Sentadilla goblet (igual) |
+| Elevaciones laterales | Elevaciones laterales (igual) |
+| Face pulls polea | Reverse fly inclinado con mancuernas |
+| Curl martillo + extensión tríceps superset | Igual (con mancuernas) |
+| Cardio: cinta inclinada 18 min | Jumping jacks + burpees circuito 18 min |
+
+**Nuevos ejercicios al catálogo (~5):**
+- `pushups-decline` (pies elevados sobre silla/sofá)
+- `dumbbell-rdl` (peso muerto rumano con mancuernas)
+- `glute-bridge-march` (puente con marcha unilateral)
+- `reverse-fly-bent-over-dumbbell` (mariposa inversa con mancuernas)
+- `home-cardio-circuit` (jumping jacks + burpees alternando)
+
+Cada uno con su info card (?) + alternativas, igual que los demás.
+
+### 6.7 Info del ejercicio
 
 Botón **(?)** al lado de cada nombre → modal "System Info" con:
 - GIF del movimiento (preloaded, offline)

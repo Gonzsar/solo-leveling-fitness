@@ -441,7 +441,7 @@ export function Button({ variant = 'primary', className, ...rest }: Props) {
   return (
     <button
       className={clsx(
-        'rajdhani font-semibold tracking-wider uppercase px-4 py-2 transition-all',
+        'font-rajdhani font-semibold tracking-wider uppercase px-4 py-2 transition-all',
         variant === 'primary' && 'bg-cyan-deep text-white border border-cyan-mid hover:bg-cyan-mid',
         variant === 'secondary' && 'bg-transparent border border-cyan-mid text-cyan-glow hover:bg-cyan-deep/30',
         variant === 'danger' && 'bg-red-600 text-white border border-red-400 hover:bg-red-500',
@@ -3341,6 +3341,239 @@ Set system date to a Monday/Wed/Fri or temporarily change `weekday` check. Open 
 ```bash
 git add src/screens/WorkoutScreen.tsx src/App.tsx
 git commit -m "feat: WorkoutScreen with set tracking, rest timer, swap, info, PR detection"
+```
+
+---
+
+### Task 6.7: Modo Casa (Home Mode) — toggle + variantes caseras
+
+**Files:**
+- Modify: `src/data/exercises.ts` — add 5 new home-specific exercises
+- Modify: `src/data/workoutPlan.ts` — add `homeExercises` array per day
+- Modify: `src/screens/WorkoutScreen.tsx` — add mode toggle at start
+
+- [ ] **Step 1: Add 5 new home-specific exercises to `src/data/exercises.ts`**
+
+Append to the EXERCISES array:
+
+```ts
+{
+  id: 'pushups-decline',
+  name: 'Flexiones decline (pies elevados)',
+  category: 'push',
+  primaryMuscles: ['Pecho superior', 'Hombro frontal', 'Tríceps'],
+  equipment: ['Silla / sofá / banco'],
+  description: 'Flexiones con los pies apoyados sobre algo elevado (silla, sofá, banco). Cambia el énfasis al pecho superior.',
+  formCues: ['Cuerpo recto desde la cabeza a los talones', 'Codos a 45° del torso', 'Bajá hasta que el pecho casi toque el suelo', 'Empujá controlado'],
+  commonMistakes: ['Cadera caída', 'Codos demasiado abiertos', 'No bajar lo suficiente'],
+  demoGifPath: '/exercises/pushups-decline.gif',
+  alternativeIds: ['pushups', 'incline-press-dumbbell', 'bench-press-dumbbell'],
+},
+{
+  id: 'dumbbell-rdl',
+  name: 'Peso muerto rumano con mancuernas',
+  category: 'legs',
+  primaryMuscles: ['Isquios', 'Glúteo', 'Lumbar'],
+  equipment: ['Mancuernas (par)'],
+  description: 'Mismo patrón de bisagra de cadera del RDL con barra, pero con una mancuerna en cada mano.',
+  formCues: ['Mancuernas pegadas a las piernas todo el tiempo', 'Cadera atrás, pecho arriba', 'Espalda neutra (no encorvada)', 'Bajar hasta sentir el isquio, no más'],
+  commonMistakes: ['Encorvar la espalda', 'Doblar mucho las rodillas (es bisagra de cadera, no sentadilla)', 'Mancuernas que se separan del cuerpo'],
+  demoGifPath: '/exercises/dumbbell-rdl.gif',
+  alternativeIds: ['deadlift-rdl', 'good-morning', 'glute-bridge'],
+},
+{
+  id: 'glute-bridge-march',
+  name: 'Glute bridge con marcha',
+  category: 'legs',
+  primaryMuscles: ['Glúteo', 'Core'],
+  equipment: ['Peso corporal'],
+  description: 'Glute bridge clásico, pero alternando levantar una pierna. Trabaja glúteo y core anti-rotación.',
+  formCues: ['Caderas arriba todo el tiempo (no se caen al alternar)', 'Apretar glúteo en la cima', 'Movimiento lento y controlado', 'Tobillo activo'],
+  commonMistakes: ['Caderas que se caen al alternar pierna', 'Arquear lumbar', 'Movimiento muy rápido'],
+  demoGifPath: '/exercises/glute-bridge-march.gif',
+  alternativeIds: ['glute-bridge', 'hip-thrust', 'leg-curl'],
+},
+{
+  id: 'reverse-fly-bent-over-dumbbell',
+  name: 'Mariposa inversa inclinada con mancuernas',
+  category: 'pull',
+  primaryMuscles: ['Hombro posterior', 'Trapecio medio'],
+  equipment: ['Mancuernas (par)'],
+  description: 'Inclinado hacia adelante con espalda neutra, abrir brazos hacia los lados con leve flexión de codo. Reemplaza face pulls cuando no hay polea.',
+  formCues: ['Espalda neutra (no encorvada)', 'Codos suavemente flexionados (no rígidos)', 'Movimiento desde escápulas, no brazos', 'Apretá omóplatos arriba'],
+  commonMistakes: ['Encorvar la espalda al inclinarse', 'Usar momentum / inercia', 'Subir los hombros (encogerse)'],
+  demoGifPath: '/exercises/reverse-fly-bent-over-dumbbell.gif',
+  alternativeIds: ['face-pulls', 'reverse-fly', 'band-pull-apart'],
+},
+{
+  id: 'home-cardio-circuit',
+  name: 'Circuito casero (jumping jacks + burpees)',
+  category: 'cardio',
+  primaryMuscles: ['Cuerpo completo', 'Sistema cardiovascular'],
+  equipment: ['Peso corporal'],
+  description: 'Alternar 60s de jumping jacks + 60s descanso activo + 30s burpees, repetir hasta cumplir el tiempo. Intensidad moderada-alta.',
+  formCues: ['Caer suave en jumping jacks (no impacto fuerte)', 'En burpees, cuerpo recto en plancha', 'Respirar acompasado', 'Si el corazón se pasa de 165, ir más lento'],
+  commonMistakes: ['Burpees con espalda hundida', 'Aterrizajes con rodillas hacia adentro', 'Pasarse de intensidad sin cardio base'],
+  demoGifPath: '/exercises/home-cardio-circuit.gif',
+  alternativeIds: ['treadmill-incline-walk', 'bike-static', 'jump-rope'],
+},
+```
+
+- [ ] **Step 2: Add `homeExercises` to each WorkoutDay in `src/data/workoutPlan.ts`**
+
+Modify the WorkoutDay type:
+
+```ts
+export type WorkoutDay = {
+  id: 'forjar-acero' | 'pilares-titan' | 'caza-reloj';
+  name: string;
+  weekday: number;
+  primaryStat: 'strength' | 'vitality' | 'agility';
+  warmupMinutes: number;
+  cooldownMinutes: number;
+  exercises: PlannedExercise[];      // gym variant (default)
+  homeExercises: PlannedExercise[];  // home variant (NEW)
+  hasCardio?: { minutes: number; type: 'incline-walk' | 'bike' | 'home-circuit' };
+};
+```
+
+Update the 3 days with their `homeExercises`:
+
+```ts
+// Forjar Acero (Lunes) — homeExercises:
+homeExercises: [
+  { exerciseId: 'pushups', sets: 4, setSpec: { reps: '8-12', weightKg: 0 } },
+  { exerciseId: 'single-arm-row', sets: 4, setSpec: { reps: '10/lado', weightKg: 12 } },
+  { exerciseId: 'ohp-dumbbell', sets: 3, setSpec: { reps: '10', weightKg: 8 } },
+  { exerciseId: 'row-dumbbell', sets: 3, setSpec: { reps: '12', weightKg: 12 } },
+  { exerciseId: 'bicep-curl-dumbbell', sets: 3, setSpec: { reps: '12', weightKg: 8 } },
+  { exerciseId: 'tricep-extension-overhead', sets: 3, setSpec: { reps: '12', weightKg: 8 } },
+  { exerciseId: 'plank-front', sets: 3, setSpec: { reps: '30s', weightKg: 0 } },
+],
+
+// Pilares de Titán (Miércoles) — homeExercises:
+homeExercises: [
+  { exerciseId: 'squat-goblet', sets: 4, setSpec: { reps: '10-12', weightKg: 12 } },
+  { exerciseId: 'dumbbell-rdl', sets: 4, setSpec: { reps: '8-10', weightKg: 12 } },
+  { exerciseId: 'bulgarian-split-squat', sets: 3, setSpec: { reps: '10/lado', weightKg: 8 } },
+  { exerciseId: 'glute-bridge-march', sets: 3, setSpec: { reps: '12/lado', weightKg: 0 } },
+  { exerciseId: 'glute-bridge', sets: 3, setSpec: { reps: '15', weightKg: 12 } },
+  { exerciseId: 'calf-raise-standing', sets: 4, setSpec: { reps: '20', weightKg: 0 } },
+  { exerciseId: 'crunch-decline', sets: 3, setSpec: { reps: '15', weightKg: 0 } },
+],
+
+// Caza al Reloj (Viernes) — homeExercises + cardio change:
+homeExercises: [
+  { exerciseId: 'pushups-decline', sets: 3, setSpec: { reps: '10', weightKg: 0 } },
+  { exerciseId: 'single-arm-row', sets: 3, setSpec: { reps: '10/lado', weightKg: 12 } },
+  { exerciseId: 'squat-goblet', sets: 3, setSpec: { reps: '12', weightKg: 12 } },
+  { exerciseId: 'lateral-raises', sets: 3, setSpec: { reps: '12', weightKg: 5 } },
+  { exerciseId: 'reverse-fly-bent-over-dumbbell', sets: 3, setSpec: { reps: '15', weightKg: 5 } },
+  { exerciseId: 'hammer-curl', sets: 2, setSpec: { reps: '12', weightKg: 8 } },
+],
+hasCardio: { minutes: 18, type: 'home-circuit' }, // overrides gym treadmill
+```
+
+For Caza al Reloj, when in home mode, the cardio is `home-cardio-circuit`. WorkoutScreen needs to read which mode is active and pick the right cardio.
+
+- [ ] **Step 3: Add mode toggle to `WorkoutScreen.tsx`**
+
+Modify the WorkoutScreen to include a pre-session toggle. Add state at the top:
+
+```tsx
+type WorkoutMode = 'gym' | 'home';
+const [mode, setMode] = useState<WorkoutMode | null>(null);  // null = show selector
+```
+
+Before the existing `if (!todayWorkout)` early return, add a mode selector. When `mode === null`, render the selector instead of the workout UI:
+
+```tsx
+if (!todayWorkout) {
+  return (
+    <div className="p-8 text-center">
+      <h1 className="text-xl text-white">Hoy no es día de gym</h1>
+      <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 border border-cyan-mid text-cyan-glow">VOLVER</button>
+    </div>
+  );
+}
+
+if (mode === null) {
+  return (
+    <div className="min-h-screen p-4 max-w-md mx-auto flex flex-col items-center justify-center">
+      <div className="text-[10px] tracking-widest text-cyan-glow mb-2">⚠ ELEGIR MODO DE ENTRENAMIENTO</div>
+      <div className="text-2xl font-bold text-white mb-1 font-rajdhani">"{todayWorkout.name}"</div>
+      <div className="text-xs text-white/60 mb-6">{todayWorkout.exercises.length} ejercicios · ~75 min</div>
+      <div className="space-y-3 w-full">
+        <button
+          onClick={() => setMode('gym')}
+          className="w-full border-2 border-cyan-mid bg-cyan-deep/30 hover:bg-cyan-deep/50 p-4 text-left"
+        >
+          <div className="text-2xl">🏋️</div>
+          <div className="text-base text-white font-bold font-rajdhani">MODO GYM</div>
+          <div className="text-xs text-cyan-glow">Plan completo en STARPLUS · barras + máquinas</div>
+        </button>
+        <button
+          onClick={() => setMode('home')}
+          className="w-full border-2 border-purple-500 bg-purple-900/30 hover:bg-purple-900/50 p-4 text-left"
+        >
+          <div className="text-2xl">🏠</div>
+          <div className="text-base text-white font-bold font-rajdhani">MODO CASA</div>
+          <div className="text-xs text-purple-300">Versión casera · peso corporal + mancuernas · misma función</div>
+        </button>
+      </div>
+      <button onClick={() => navigate('/')} className="mt-6 text-xs text-cyan-glow underline">cancelar</button>
+    </div>
+  );
+}
+```
+
+Then change the line that gets the planned exercise from `todayWorkout.exercises[exerciseIdx]` to use the chosen mode:
+
+```tsx
+// BEFORE:
+// const planEx = todayWorkout.exercises[exerciseIdx];
+
+// AFTER:
+const exercises = mode === 'home' ? todayWorkout.homeExercises : todayWorkout.exercises;
+const planEx = exercises[exerciseIdx];
+```
+
+And update all other references from `todayWorkout.exercises` inside the component to `exercises` (the variable now). Specifically the "PRÓXIMOS" map and the bounds check (`exerciseIdx + 1 < todayWorkout.exercises.length` → `exerciseIdx + 1 < exercises.length`).
+
+Also update the `WorkoutSession` save: include the mode in `dayName` or as a separate field. Add a `mode` field to the session data:
+
+```ts
+// In types/index.ts WorkoutSession:
+mode: 'gym' | 'home';
+```
+
+And add a Dexie migration (version 2) to the schema if v1 is already in use:
+
+```ts
+// In src/db/schema.ts:
+this.version(2).stores({ /* same as v1 */ }).upgrade(tx => {
+  return tx.table('sessions').toCollection().modify(s => { if (!s.mode) s.mode = 'gym'; });
+});
+```
+
+When saving the session in `finishSession`:
+
+```ts
+const session: WorkoutSession = {
+  // ...existing fields...
+  mode,  // add this
+};
+```
+
+- [ ] **Step 4: Manual verify**
+
+Run dev server. On a Mon/Wed/Fri (or temporarily change weekday check), click `/workout` → see the mode selector → click "MODO CASA" → verify the exercises shown are the home variants.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/data/exercises.ts src/data/workoutPlan.ts src/screens/WorkoutScreen.tsx src/db/schema.ts src/types/index.ts
+git commit -m "feat: Modo Casa toggle with home-equivalent exercises per day"
 ```
 
 ---
