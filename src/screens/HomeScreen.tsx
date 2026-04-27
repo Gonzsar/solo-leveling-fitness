@@ -4,6 +4,7 @@ import { usePlayerStore } from '../store/playerStore';
 import { SystemPanel } from '../components/system/SystemPanel';
 import { XPBar } from '../components/system/XPBar';
 import { MissionList } from '../components/missions/MissionList';
+import { WeeklyMissionPanel } from '../components/missions/WeeklyMissionPanel';
 import { TabBar } from '../components/ui/TabBar';
 import { xpToNext } from '../game/xp';
 import { workoutDayName } from '../game/plan';
@@ -44,6 +45,8 @@ export function HomeScreen() {
       <div className="mt-4">
         <MissionList includeGym={!!todayWorkout} />
       </div>
+
+      <WeeklyMissionPanel />
 
       <TabBar />
     </div>
