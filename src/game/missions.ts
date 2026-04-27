@@ -4,7 +4,10 @@ import { applyXP } from './xp';
 import { rankFromLevel } from './rank';
 import { streakMultiplier, computeCurrentStreak } from './streak';
 import { DAILY_MISSIONS } from '../data/dailyMissions';
+import { ACHIEVEMENTS } from '../data/achievements';
 import { workoutDayName } from './plan';
+import { checkAchievements } from './achievements';
+import type { AchievementTier } from '../types';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -66,4 +69,16 @@ export async function completeMission(missionId: string): Promise<{ baseXP: numb
   }
 
   return { baseXP, bonusXP, total: totalXP };
+}
+
+// Check newly unlocked achievements and dispatch notifications for each.
+// Call this after any state-changing action (mission complete, session finish, boss defeat, etc.)
+export async function pulseAchievementChecks(
+  showAchievement: (a: { name: string; tier: AchievementTier; xp: number }) => void
+): Promise<void> {
+  const newly = await checkAchievements();
+  for (const u of newly) {
+    const def = ACHIEVEMENTS.find((a) => a.id === u.id);
+    if (def) showAchievement({ name: def.name, tier: def.tier, xp: def.xpReward });
+  }
 }

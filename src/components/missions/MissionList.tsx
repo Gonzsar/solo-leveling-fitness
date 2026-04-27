@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { DAILY_MISSIONS } from '../../data/dailyMissions';
 import type { DailyMissionTime } from '../../types/dailyMission';
 import { MissionItem } from './MissionItem';
-import { ensureTodayLog, completeMission } from '../../game/missions';
+import { ensureTodayLog, completeMission, pulseAchievementChecks } from '../../game/missions';
 import { useNotifications } from '../system/NotificationProvider';
 import { usePlayerStore } from '../../store/playerStore';
 import { playSound, vibrate } from '../../utils/feedback';
@@ -16,7 +16,7 @@ const TIME_LABELS: Record<DailyMissionTime, string> = {
 
 export function MissionList({ includeGym }: { includeGym: boolean }) {
   const [completed, setCompleted] = useState<string[]>([]);
-  const { showXP, showToast } = useNotifications();
+  const { showXP, showToast, showAchievement } = useNotifications();
   const reloadPlayer = usePlayerStore((s) => s.load);
 
   useEffect(() => {
@@ -35,6 +35,7 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
       vibrate(40);
       setCompleted((c) => [...c, id]);
       await reloadPlayer();
+      await pulseAchievementChecks(showAchievement);
     }
   };
 

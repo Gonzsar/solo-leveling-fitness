@@ -16,6 +16,7 @@ import { applyXP } from '../game/xp';
 import { rankFromLevel } from '../game/rank';
 import { usePlayerStore } from '../store/playerStore';
 import { useNotifications } from '../components/system/NotificationProvider';
+import { pulseAchievementChecks } from '../game/missions';
 import { playSound, vibrate } from '../utils/feedback';
 
 const SET_XP = 12;
@@ -191,6 +192,7 @@ export function WorkoutScreen() {
       }
     }
     showAchievement({ name: 'Sesión completada', tier: 'silver', xp: SESSION_BONUS });
+    await pulseAchievementChecks(showAchievement);
     setTimeout(() => navigate('/'), 3500);
   };
 
