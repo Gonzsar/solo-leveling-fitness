@@ -1,24 +1,33 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { usePlayerStore } from './store/playerStore';
+import { useSettingsStore } from './store/settingsStore';
+import { NotificationProvider } from './components/system/NotificationProvider';
+import { OnboardingScreen } from './screens/OnboardingScreen';
 
-// Placeholder screens — implemented in later phases
 const Placeholder = ({ name }: { name: string }) => (
-  <div className="p-8">
-    <h1 className="text-2xl text-white">[{name}] · próximamente</h1>
-  </div>
+  <div className="p-8"><h1 className="text-2xl text-white">[{name}]</h1></div>
 );
 
 export default function App() {
+  const { player, loaded, load } = usePlayerStore();
+  const loadSettings = useSettingsStore((s) => s.load);
+  useEffect(() => { load(); loadSettings(); }, [load, loadSettings]);
+  if (!loaded) return <div className="p-8 text-cyan-glow">Cargando…</div>;
+  if (!player) return <NotificationProvider><OnboardingScreen /></NotificationProvider>;
   return (
-    <Routes>
-      <Route path="/" element={<Placeholder name="HOME" />} />
-      <Route path="/workout" element={<Placeholder name="WORKOUT" />} />
-      <Route path="/stats" element={<Placeholder name="STATS" />} />
-      <Route path="/achievements" element={<Placeholder name="ACHIEVEMENTS" />} />
-      <Route path="/calendar" element={<Placeholder name="CALENDAR" />} />
-      <Route path="/boss" element={<Placeholder name="BOSS" />} />
-      <Route path="/charts" element={<Placeholder name="CHARTS" />} />
-      <Route path="/settings" element={<Placeholder name="SETTINGS" />} />
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes>
+    <NotificationProvider>
+      <Routes>
+        <Route path="/" element={<Placeholder name="HOME" />} />
+        <Route path="/workout" element={<Placeholder name="WORKOUT" />} />
+        <Route path="/stats" element={<Placeholder name="STATS" />} />
+        <Route path="/achievements" element={<Placeholder name="ACHIEVEMENTS" />} />
+        <Route path="/calendar" element={<Placeholder name="CALENDAR" />} />
+        <Route path="/boss" element={<Placeholder name="BOSS" />} />
+        <Route path="/charts" element={<Placeholder name="CHARTS" />} />
+        <Route path="/settings" element={<Placeholder name="SETTINGS" />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </NotificationProvider>
   );
 }
