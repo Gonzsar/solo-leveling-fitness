@@ -6,6 +6,8 @@ import { ensureTodayLog, completeMission, pulseAchievementChecks } from '../../g
 import { useNotifications } from '../system/NotificationProvider';
 import { usePlayerStore } from '../../store/playerStore';
 import { playSound, vibrate } from '../../utils/feedback';
+import { GymDayAnnouncement } from '../system/GymDayAnnouncement';
+import { getTodaysWorkout } from '../../data/workoutPlan';
 
 const TIME_LABELS: Record<DailyMissionTime, string> = {
   morning: '— MAÑANA —',
@@ -14,8 +16,11 @@ const TIME_LABELS: Record<DailyMissionTime, string> = {
   gym: '— DÍA DE GYM · EXTRA —',
 };
 
+const KEY_GYM_ANNOUNCED = 'gym-announced-';
+
 export function MissionList({ includeGym }: { includeGym: boolean }) {
   const [completed, setCompleted] = useState<string[]>([]);
+  const [gymAnnounce, setGymAnnounce] = useState(false);
   const { showXP, showToast, showAchievement, showCinematic } = useNotifications();
   const reloadPlayer = usePlayerStore((s) => s.load);
 
@@ -26,6 +31,23 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
     })();
   }, []);
 
+  // Detect: morning core missions just got fully completed AND today is gym day
+  // AND we haven't announced for this date yet.
+  const checkMorningGymTrigger = (newlyCompletedIds: string[]) => {
+    if (!includeGym) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const announceKey = KEY_GYM_ANNOUNCED + today;
+    if (sessionStorage.getItem(announceKey)) return;
+    const morningCoreIds = DAILY_MISSIONS
+      .filter((m) => m.time === 'morning' && m.isCore)
+      .map((m) => m.id);
+    const allMorningCoreDone = morningCoreIds.every((id) => newlyCompletedIds.includes(id));
+    if (allMorningCoreDone) {
+      sessionStorage.setItem(announceKey, '1');
+      setTimeout(() => setGymAnnounce(true), 600); // tiny delay so XP/toast finishes
+    }
+  };
+
   const onComplete = async (id: string, name: string) => {
     const r = await completeMission(id);
     if (r.total > 0) {
@@ -33,9 +55,12 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
       showToast({ label: '⚠ MISIÓN COMPLETADA', title: name, xp: r.total });
       playSound('mission');
       vibrate(40);
-      setCompleted((c) => [...c, id]);
+      const newCompleted = [...completed, id];
+      setCompleted(newCompleted);
       await reloadPlayer();
-      // Level up cinematic
+
+      checkMorningGymTrigger(newCompleted);
+
       if (r.leveledUp) {
         showCinematic({
           type: 'levelUp',
@@ -49,7 +74,6 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
         playSound('level-up');
         vibrate([60, 40, 80]);
       }
-      // Rank up cinematic — fires AFTER level up (queued)
       if (r.rankChanged) {
         setTimeout(() => {
           showCinematic({
@@ -73,26 +97,35 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
     ? ['morning', 'day', 'night', 'gym']
     : ['morning', 'day', 'night'];
 
+  const todayWorkout = getTodaysWorkout();
+
   return (
-    <div>
-      {groups.map((time) => {
-        const list = DAILY_MISSIONS.filter((m) => m.time === time);
-        return (
-          <div key={time} className="mb-5">
-            <div className="text-sm font-bold tracking-[4px] text-cyan-glow mb-2.5 text-center" style={{ textShadow: '0 0 8px #2af' }}>
-              {TIME_LABELS[time]}
+    <>
+      <div>
+        {groups.map((time) => {
+          const list = DAILY_MISSIONS.filter((m) => m.time === time);
+          return (
+            <div key={time} className="mb-5">
+              <div className="text-sm font-bold tracking-[4px] text-cyan-glow mb-2.5 text-center" style={{ textShadow: '0 0 8px #2af' }}>
+                {TIME_LABELS[time]}
+              </div>
+              {list.map((m) => (
+                <MissionItem
+                  key={m.id}
+                  mission={m}
+                  done={completed.includes(m.id)}
+                  onComplete={() => onComplete(m.id, m.name)}
+                />
+              ))}
             </div>
-            {list.map((m) => (
-              <MissionItem
-                key={m.id}
-                mission={m}
-                done={completed.includes(m.id)}
-                onComplete={() => onComplete(m.id, m.name)}
-              />
-            ))}
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+      <GymDayAnnouncement
+        open={gymAnnounce}
+        onDone={() => setGymAnnounce(false)}
+        questName={todayWorkout?.name ?? 'Sesión'}
+      />
+    </>
   );
 }

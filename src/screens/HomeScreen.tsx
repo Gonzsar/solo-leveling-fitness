@@ -7,7 +7,6 @@ import { SystemMessage } from '../components/system/SystemMessage';
 import { MissionList } from '../components/missions/MissionList';
 import { WeeklyMissionPanel } from '../components/missions/WeeklyMissionPanel';
 import { DayActions } from '../components/missions/DayActions';
-import { TabBar } from '../components/ui/TabBar';
 import { xpToNext } from '../game/xp';
 import { workoutDayName } from '../game/plan';
 import { computeCurrentStreak } from '../game/streak';
@@ -75,8 +74,6 @@ export function HomeScreen() {
       <DayActions />
 
       <WeeklyMissionPanel />
-
-      <TabBar />
     </div>
   );
 }

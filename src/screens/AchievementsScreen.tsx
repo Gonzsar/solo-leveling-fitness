@@ -4,7 +4,6 @@ import { db } from '../db/schema';
 import type { AchievementTier } from '../types';
 import { SystemPanel } from '../components/system/SystemPanel';
 import { XPBar } from '../components/system/XPBar';
-import { TabBar } from '../components/ui/TabBar';
 
 const TIER_EMOJI: Record<AchievementTier, string> = {
   bronze: '🥉', silver: '🥈', gold: '🥇', platinum: '🏆', monarch: '👑',
@@ -60,7 +59,6 @@ export function AchievementsScreen() {
         })}
       </div>
 
-      <TabBar />
     </div>
   );
 }

@@ -80,51 +80,49 @@ export function CinematicAlert({ data, onDone }: { data: CinematicData; onDone: 
 
           <div className="relative z-10 text-center font-rajdhani px-4">
             {isProgression ? (
-              <div className="flex items-center gap-4 sm:gap-6 justify-center">
+              // Both numbers occupy the SAME position (absolute, centered),
+              // so the transition feels like the old shatters into the new
+              // — never offset left/right.
+              <div className="relative w-full h-40 flex items-center justify-center">
                 <motion.div
-                  className="text-7xl sm:text-8xl font-bold text-white relative"
+                  className="absolute inset-0 flex items-center justify-center text-8xl sm:text-9xl font-bold text-white"
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{
-                    scale: phase === 'crack' ? [1, 1.15, 0.5] : phase === 'enter' ? 1 : 0,
+                    scale: phase === 'crack' ? [1, 1.15, 0.4] : phase === 'enter' ? 1 : 0,
                     opacity: phase === 'enter' ? 1 : phase === 'crack' ? [1, 1, 0] : 0,
-                    filter: phase === 'crack' ? 'blur(3px)' : 'blur(0px)',
-                    rotateZ: phase === 'crack' ? [0, -3, 8] : 0,
+                    filter: phase === 'crack' ? 'blur(4px)' : 'blur(0px)',
+                    rotateZ: phase === 'crack' ? [0, -4, 10] : 0,
                   }}
                   transition={{ duration: 0.7 }}
-                  style={{ textShadow: '0 0 12px #2af, 0 0 24px #2af' }}
+                  style={{ textShadow: '0 0 14px #2af, 0 0 28px #2af' }}
                 >
-                  {data.fromValue}
-                  {phase === 'crack' && (
-                    <motion.svg
-                      className="absolute inset-0 w-full h-full pointer-events-none"
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                    >
-                      <path d="M 50 0 L 45 30 L 55 50 L 40 70 L 60 100" stroke="#fff" strokeWidth="2" fill="none" />
-                      <path d="M 0 50 L 30 45 L 50 55 L 70 40 L 100 60" stroke="#fff" strokeWidth="2" fill="none" />
-                      <path d="M 30 10 L 40 40 L 50 30 L 65 60" stroke="#fff" strokeWidth="1.5" fill="none" />
-                    </motion.svg>
-                  )}
+                  <span className="relative inline-block">
+                    {data.fromValue}
+                    {phase === 'crack' && (
+                      <motion.svg
+                        className="absolute inset-0 w-full h-full pointer-events-none"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                      >
+                        <path d="M 50 0 L 45 30 L 55 50 L 40 70 L 60 100" stroke="#fff" strokeWidth="2.5" fill="none" />
+                        <path d="M 0 50 L 30 45 L 50 55 L 70 40 L 100 60" stroke="#fff" strokeWidth="2.5" fill="none" />
+                        <path d="M 30 10 L 40 40 L 50 30 L 65 60" stroke="#fff" strokeWidth="1.8" fill="none" />
+                      </motion.svg>
+                    )}
+                  </span>
                 </motion.div>
 
                 <motion.div
-                  className="text-3xl sm:text-4xl text-cyan-glow font-bold"
-                  animate={{ opacity: phase === 'reveal' || phase === 'hold' ? 1 : 0 }}
-                >
-                  ▸
-                </motion.div>
-
-                <motion.div
-                  className="text-8xl sm:text-9xl font-bold text-white"
+                  className="absolute inset-0 flex items-center justify-center text-9xl sm:text-[10rem] font-bold text-white"
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{
-                    scale: phase === 'reveal' ? [0, 1.4, 1] : phase === 'hold' ? 1 : 0,
+                    scale: phase === 'reveal' ? [0, 1.5, 1] : phase === 'hold' ? 1 : 0,
                     opacity: phase === 'reveal' || phase === 'hold' ? 1 : 0,
                   }}
                   transition={{ duration: 0.9, ease: 'easeOut' }}
-                  style={{ textShadow: '0 0 20px #6df, 0 0 40px #6df, 0 0 60px #2af' }}
+                  style={{ textShadow: '0 0 22px #6df, 0 0 44px #6df, 0 0 66px #2af' }}
                 >
                   {data.toValue}
                 </motion.div>

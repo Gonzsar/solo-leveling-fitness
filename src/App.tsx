@@ -13,6 +13,7 @@ import { CalendarScreen } from './screens/CalendarScreen';
 import { BossScreen } from './screens/BossScreen';
 import { ChartsScreen } from './screens/ChartsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { TabBar } from './components/ui/TabBar';
 import { checkMonthlyReset } from './utils/monthlyReset';
 import { applyPendingPenalties } from './game/penalties';
 import { preloadSounds } from './utils/feedback';
@@ -58,6 +59,11 @@ export default function App() {
   return (
     <NotificationProvider>
       <AnimatedRoutes />
+      {/* TabBar lives OUTSIDE the page-transition wrapper. The transition uses
+          transform/filter, which creates a containing block and breaks
+          `position: fixed` for any descendant. Rendered here, TabBar is fixed
+          to the actual viewport. */}
+      <TabBar />
     </NotificationProvider>
   );
 }

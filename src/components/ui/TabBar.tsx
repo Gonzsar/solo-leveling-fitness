@@ -9,10 +9,10 @@ const TABS = [
 ];
 
 const MORE_LINKS = [
-  { to: '/calendar', label: 'Calendario' },
-  { to: '/boss', label: 'Boss' },
-  { to: '/charts', label: 'Charts' },
-  { to: '/settings', label: 'Configuración' },
+  { to: '/calendar', label: 'CALENDARIO' },
+  { to: '/boss', label: 'BOSS' },
+  { to: '/charts', label: 'CHARTS' },
+  { to: '/settings', label: 'CONFIGURACIÓN' },
 ];
 
 export function TabBar() {
@@ -21,14 +21,16 @@ export function TabBar() {
   return (
     <>
       {moreOpen && (
-        <div className="fixed inset-0 z-30 bg-black/80" onClick={() => setMoreOpen(false)}>
-          <div className="absolute bottom-16 right-4 bg-cyan-deep/90 border border-cyan-mid p-2 shadow-glow-cyan">
+        <div className="fixed inset-0 z-30 bg-black/80 backdrop-blur-sm" onClick={() => setMoreOpen(false)}>
+          <div className="absolute bottom-20 right-4 bg-cyan-deep/95 border-2 border-cyan-mid shadow-glow-cyan p-2 min-w-[180px]">
+            <span className="absolute -top-px -left-px h-2.5 w-2.5 border-l border-t border-cyan-glow" />
+            <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-r border-b border-cyan-glow" />
             {MORE_LINKS.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
                 onClick={() => setMoreOpen(false)}
-                className="block px-3 py-2 text-cyan-glow hover:bg-cyan-mid/30"
+                className="block px-4 py-3 text-base font-bold tracking-wider text-cyan-glow hover:bg-cyan-mid/30 transition-colors"
               >
                 {l.label}
               </Link>
@@ -36,21 +38,21 @@ export function TabBar() {
           </div>
         </div>
       )}
-      <nav className="fixed bottom-0 left-0 right-0 z-20 bg-[rgba(0,30,60,0.95)] border-t border-cyan-mid flex justify-around items-end py-2">
+      <nav className="fixed bottom-0 left-0 right-0 z-20 bg-[rgba(0,30,60,0.96)] border-t-2 border-cyan-mid flex justify-around items-end py-2.5 pb-3 backdrop-blur-sm">
         {TABS.map((t) => (
           <Link
             key={t.to}
             to={t.to}
-            className={`flex flex-col items-center text-[10px] tracking-widest ${pathname === t.to ? 'text-cyan-glow' : 'text-[#5b8aa8]'}`}
+            className={`flex flex-col items-center text-xs tracking-[2px] font-bold transition-colors ${pathname === t.to ? 'text-cyan-glow' : 'text-[#5b8aa8] hover:text-cyan-glow'}`}
           >
-            <span className="text-base">{t.icon}</span>{t.label}
+            <span className="text-xl mb-0.5">{t.icon}</span>{t.label}
           </Link>
         ))}
         <button
           onClick={() => setMoreOpen((o) => !o)}
-          className="flex flex-col items-center text-[10px] tracking-widest text-[#5b8aa8]"
+          className={`flex flex-col items-center text-xs tracking-[2px] font-bold transition-colors ${moreOpen ? 'text-cyan-glow' : 'text-[#5b8aa8] hover:text-cyan-glow'}`}
         >
-          <span className="text-base">⚙</span>MÁS
+          <span className="text-xl mb-0.5">⚙</span>MÁS
         </button>
       </nav>
     </>

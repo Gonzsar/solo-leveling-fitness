@@ -3,7 +3,6 @@ import { usePlayerStore } from '../store/playerStore';
 import { SystemPanel } from '../components/system/SystemPanel';
 import { XPBar } from '../components/system/XPBar';
 import { ShadowAvatar } from '../components/shadow/ShadowAvatar';
-import { TabBar } from '../components/ui/TabBar';
 import { xpToNext } from '../game/xp';
 import { recomputeStats } from '../game/stats';
 import { nextRankInfo } from '../game/rank';
@@ -78,7 +77,6 @@ export function StatsScreen() {
         </div>
       </SystemPanel>
 
-      <TabBar />
     </div>
   );
 }

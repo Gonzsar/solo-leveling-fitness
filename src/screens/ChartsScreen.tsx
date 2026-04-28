@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid, Area, AreaChart } from 'recharts';
 import { db } from '../db/schema';
 import { SystemPanel } from '../components/system/SystemPanel';
-import { TabBar } from '../components/ui/TabBar';
 import { usePlayerStore } from '../store/playerStore';
 
 export function ChartsScreen() {
@@ -62,7 +61,15 @@ export function ChartsScreen() {
               stroke="#6f9"
               strokeDasharray="4 4"
               strokeWidth={1.5}
-              label={{ value: `META ${player.targetWeight}kg`, fill: '#6f9', fontSize: 11, fontFamily: 'Rajdhani', fontWeight: 700 }}
+              label={{
+                value: `META · ${player.targetWeight} KG`,
+                fill: '#6f9',
+                fontSize: 11,
+                fontFamily: 'Rajdhani',
+                fontWeight: 700,
+                position: 'insideTopRight',
+                offset: 8,
+              }}
             />
             <Area
               type="monotone"
@@ -106,7 +113,6 @@ export function ChartsScreen() {
         </ResponsiveContainer>
       </SystemPanel>
 
-      <TabBar />
     </div>
   );
 }

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { db } from '../db/schema';
 import type { DailyLog } from '../types';
 import { SystemPanel } from '../components/system/SystemPanel';
-import { TabBar } from '../components/ui/TabBar';
 import { computeCurrentStreak } from '../game/streak';
 
 export function CalendarScreen() {
@@ -74,7 +73,6 @@ export function CalendarScreen() {
         <span><span className="text-red-400 text-base">■</span> Falta</span>
       </div>
 
-      <TabBar />
     </div>
   );
 }

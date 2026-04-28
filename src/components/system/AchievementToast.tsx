@@ -43,7 +43,7 @@ export function AchievementToast({ data, onDone }: { data: AchievementToastData;
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 80, opacity: 0, scale: 0.9 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md border-2 p-5 font-rajdhani flex items-center gap-4 pointer-events-none"
+          className="fixed bottom-24 inset-x-3 mx-auto z-50 max-w-sm border-2 p-4 font-rajdhani flex items-center gap-3 pointer-events-none"
           style={{
             background: 'linear-gradient(180deg, rgba(0,80,140,0.97), rgba(0,30,60,0.97))',
             borderColor: c.glow,
@@ -56,7 +56,7 @@ export function AchievementToast({ data, onDone }: { data: AchievementToastData;
             initial={{ rotate: -180, scale: 0 }}
             animate={{ rotate: 0, scale: 1 }}
             transition={{ duration: 0.6, type: 'spring' }}
-            className="w-16 h-16 rounded-full flex items-center justify-center text-3xl shrink-0"
+            className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shrink-0"
             style={{
               background: `radial-gradient(circle, ${c.from}, ${c.to})`,
               boxShadow: `0 0 24px ${c.glow}`,
@@ -64,14 +64,14 @@ export function AchievementToast({ data, onDone }: { data: AchievementToastData;
           >
             {TIER_EMOJI[data.tier]}
           </motion.div>
-          <div className="flex-1">
-            <div className="text-[11px] tracking-[4px] font-bold" style={{ color: c.glow }}>
+          <div className="flex-1 min-w-0">
+            <div className="text-[10px] tracking-[3px] font-bold" style={{ color: c.glow }}>
               ⚠ LOGRO DESBLOQUEADO
             </div>
-            <div className="text-lg font-bold text-white tracking-wide mt-0.5" style={{ textShadow: `0 0 10px ${c.glow}` }}>
+            <div className="text-base font-bold text-white tracking-wide mt-0.5 truncate" style={{ textShadow: `0 0 10px ${c.glow}` }}>
               {data.name}
             </div>
-            <div className="text-sm font-semibold tracking-wider mt-0.5" style={{ color: c.glow }}>
+            <div className="text-xs font-semibold tracking-wider mt-0.5" style={{ color: c.glow }}>
               +{data.xp} XP · {data.tier.toUpperCase()}
             </div>
           </div>
