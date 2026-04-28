@@ -37,20 +37,24 @@ export function AchievementsScreen() {
         <FilterTab active={filter === 'platinum'} onClick={() => setFilter('platinum')}>🏆</FilterTab>
       </div>
 
-      <div className="grid grid-cols-4 gap-1 mt-3">
+      <div className="grid grid-cols-3 gap-2 mt-3">
         {filtered.map((a) => {
           const isUnlocked = unlocked.has(a.id);
           if (a.hidden && !isUnlocked) {
-            return <div key={a.id} className="aspect-square border border-cyan-mid/30 bg-cyan-deep/20 opacity-30 flex items-center justify-center">?</div>;
+            return (
+              <div key={a.id} className="aspect-square border border-cyan-mid/30 bg-cyan-deep/20 opacity-30 flex items-center justify-center text-2xl">
+                ?
+              </div>
+            );
           }
           return (
             <div
               key={a.id}
-              className={`aspect-square border ${isUnlocked ? 'border-cyan-glow bg-cyan-deep/40' : 'border-cyan-mid/30 bg-cyan-deep/20 opacity-30'} flex flex-col items-center justify-center text-center p-1`}
+              className={`aspect-square border-2 ${isUnlocked ? 'border-cyan-glow bg-cyan-deep/40 shadow-glow-cyan' : 'border-cyan-mid/30 bg-cyan-deep/20 opacity-40'} flex flex-col items-center justify-center text-center p-2 transition-all`}
               title={a.name}
             >
-              <div className="text-xl">{TIER_EMOJI[a.tier]}</div>
-              <div className="text-[8px] mt-0.5 text-white/80 leading-tight">{a.name}</div>
+              <div className="text-2xl mb-1">{TIER_EMOJI[a.tier]}</div>
+              <div className="text-[10px] font-semibold text-white leading-tight tracking-wide">{a.name}</div>
             </div>
           );
         })}

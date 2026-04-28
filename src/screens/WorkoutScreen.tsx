@@ -56,9 +56,22 @@ export function WorkoutScreen() {
 
   if (!todayWorkout) {
     return (
-      <div className="p-8 text-center">
-        <h1 className="text-xl text-white">Hoy no es día de gym</h1>
-        <button onClick={() => navigate('/')} className="mt-4 px-4 py-2 border border-cyan-mid text-cyan-glow">VOLVER</button>
+      <div className="min-h-screen flex items-center justify-center p-6 max-w-md mx-auto">
+        <div className="border-2 border-cyan-mid bg-cyan-deep/30 shadow-glow-cyan p-6 w-full text-center relative">
+          <span className="absolute -top-px -left-px h-2.5 w-2.5 border-l border-t border-cyan-glow" />
+          <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-r border-b border-cyan-glow" />
+          <div className="text-xs tracking-[5px] text-cyan-glow font-bold mb-3">⚠ SYSTEM</div>
+          <div className="text-3xl mb-2">💤</div>
+          <h1 className="text-xl text-white font-bold tracking-widest">DÍA DE DESCANSO</h1>
+          <p className="text-sm text-cyan-glow mt-2">Hoy no es día de gym programado</p>
+          <p className="text-xs text-white/60 mt-1 tracking-wider">El próximo combate aguarda</p>
+          <button
+            onClick={() => navigate('/')}
+            className="mt-5 px-6 py-2 border border-cyan-mid text-cyan-glow font-bold tracking-widest hover:bg-cyan-deep/40 transition-colors"
+          >
+            ▸ VOLVER
+          </button>
+        </div>
       </div>
     );
   }

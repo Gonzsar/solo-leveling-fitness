@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { usePlayerStore } from './store/playerStore';
 import { useSettingsStore } from './store/settingsStore';
 import { NotificationProvider } from './components/system/NotificationProvider';
+import { AnimatePresence, motion } from 'framer-motion';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { WorkoutScreen } from './screens/WorkoutScreen';
@@ -56,17 +57,34 @@ export default function App() {
   if (!player) return <NotificationProvider><OnboardingScreen /></NotificationProvider>;
   return (
     <NotificationProvider>
-      <Routes>
-        <Route path="/" element={<HomeScreen />} />
-        <Route path="/workout" element={<WorkoutScreen />} />
-        <Route path="/stats" element={<StatsScreen />} />
-        <Route path="/achievements" element={<AchievementsScreen />} />
-        <Route path="/calendar" element={<CalendarScreen />} />
-        <Route path="/boss" element={<BossScreen />} />
-        <Route path="/charts" element={<ChartsScreen />} />
-        <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
+      <AnimatedRoutes />
     </NotificationProvider>
+  );
+}
+
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, scale: 0.97, filter: 'blur(6px)' }}
+        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, scale: 1.02, filter: 'blur(4px)' }}
+        transition={{ duration: 0.28, ease: 'easeOut' }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/workout" element={<WorkoutScreen />} />
+          <Route path="/stats" element={<StatsScreen />} />
+          <Route path="/achievements" element={<AchievementsScreen />} />
+          <Route path="/calendar" element={<CalendarScreen />} />
+          <Route path="/boss" element={<BossScreen />} />
+          <Route path="/charts" element={<ChartsScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
   );
 }

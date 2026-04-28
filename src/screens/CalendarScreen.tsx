@@ -45,31 +45,33 @@ export function CalendarScreen() {
         <div className="text-xs">Bonus +{streak * 5}% XP · Récord: {bestStreak}d</div>
       </SystemPanel>
 
-      <div className="text-center text-sm text-white mt-4 mb-2">{monthName}</div>
-      <div className="grid grid-cols-7 gap-0.5 text-[8px] text-cyan-glow text-center mb-1">
+      <div className="text-center text-base font-bold tracking-[4px] text-white mt-5 mb-3" style={{ textShadow: '0 0 10px #2af' }}>
+        {monthName}
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-xs text-cyan-glow font-bold text-center mb-2">
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <div key={d}>{d}</div>)}
       </div>
-      <div className="grid grid-cols-7 gap-0.5">
+      <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: firstDow }).map((_, i) => <div key={`empty-${i}`} />)}
         {days.map(({ date, log }) => (
           <div
             key={date.toISOString()}
-            className={`aspect-square text-[10px] flex items-center justify-center border ${
+            className={`aspect-square text-base font-semibold flex items-center justify-center border-2 transition-all ${
               log?.perfect ? 'bg-green-700/50 border-green-400 text-white' :
               log?.isGymDay && log.gymSessionId ? 'bg-cyan-glow/40 border-cyan-glow text-white' :
               log?.isGymDay && !log.gymSessionId && date < today ? 'bg-red-700/40 border-red-400 text-red-200' :
-              'bg-cyan-deep/20 border-cyan-mid/30'
-            } ${date.toDateString() === today.toDateString() ? 'ring-1 ring-cyan-glow' : ''}`}
+              'bg-cyan-deep/20 border-cyan-mid/30 text-white/70'
+            } ${date.toDateString() === today.toDateString() ? 'ring-2 ring-cyan-glow shadow-glow-cyan' : ''}`}
           >
             {date.getDate()}
           </div>
         ))}
       </div>
 
-      <div className="flex justify-around text-[10px] mt-3 text-white/80">
-        <span><span className="text-cyan-glow">■</span> Gym</span>
-        <span><span className="text-green-400">■</span> Perfecto</span>
-        <span><span className="text-red-400">■</span> Falta</span>
+      <div className="flex justify-around text-xs mt-4 text-white/80 font-semibold">
+        <span><span className="text-cyan-glow text-base">■</span> Gym</span>
+        <span><span className="text-green-400 text-base">■</span> Perfecto</span>
+        <span><span className="text-red-400 text-base">■</span> Falta</span>
       </div>
 
       <TabBar />
