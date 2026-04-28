@@ -13,10 +13,6 @@ import { BossScreen } from './screens/BossScreen';
 import { ChartsScreen } from './screens/ChartsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 
-const Placeholder = ({ name }: { name: string }) => (
-  <div className="p-8"><h1 className="text-2xl text-white">[{name}]</h1></div>
-);
-
 export default function App() {
   const { player, loaded, load } = usePlayerStore();
   const loadSettings = useSettingsStore((s) => s.load);
