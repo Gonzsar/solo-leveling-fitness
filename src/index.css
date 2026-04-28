@@ -10,6 +10,8 @@ html, body, #root {
   background: #000;
   color: #cfe9ff;
   font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
 }
 

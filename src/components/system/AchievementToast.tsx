@@ -17,37 +17,63 @@ const TIER_EMOJI: Record<AchievementTier, string> = {
   monarch: '👑',
 };
 
+const TIER_COLOR: Record<AchievementTier, { from: string; to: string; glow: string }> = {
+  bronze: { from: '#c80', to: '#763', glow: '#c80' },
+  silver: { from: '#bbb', to: '#777', glow: '#bbb' },
+  gold: { from: '#fc6', to: '#c80', glow: '#fc6' },
+  platinum: { from: '#6df', to: '#26f', glow: '#6df' },
+  monarch: { from: '#a0f', to: '#50a', glow: '#a0f' },
+};
+
+// Tier 3 — appears at bottom-center as a large dramatic card.
+// Positioned away from Toast (top-right) and the level/rank header (top) so they
+// never overlap.
 export function AchievementToast({ data, onDone }: { data: AchievementToastData; onDone: () => void }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    const t = setTimeout(() => setVisible(false), 3500);
+    const t = setTimeout(() => setVisible(false), 3800);
     return () => clearTimeout(t);
   }, []);
+  const c = TIER_COLOR[data.tier];
   return (
     <AnimatePresence onExitComplete={onDone}>
       {visible && (
         <motion.div
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          transition={{ duration: 0.4 }}
-          className="fixed top-4 left-1/2 -translate-x-1/2 w-80 border-2 border-cyan-glow bg-gradient-to-b from-[rgba(0,80,140,0.95)] to-[rgba(0,40,80,0.95)] shadow-glow-cyan p-4 font-rajdhani flex items-center gap-3"
+          initial={{ y: 80, opacity: 0, scale: 0.9 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 80, opacity: 0, scale: 0.9 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md border-2 p-5 font-rajdhani flex items-center gap-4 pointer-events-none"
+          style={{
+            background: 'linear-gradient(180deg, rgba(0,80,140,0.97), rgba(0,30,60,0.97))',
+            borderColor: c.glow,
+            boxShadow: `0 0 32px ${c.glow}99, inset 0 0 24px ${c.glow}33`,
+          }}
         >
-          <span className="absolute -top-px -left-px h-2.5 w-2.5 border-l border-t border-cyan-glow" />
-          <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-r border-b border-cyan-glow" />
-          <div
-            className="w-12 h-12 rounded-full flex items-center justify-center text-2xl shrink-0"
+          <span className="absolute -top-px -left-px h-3 w-3 border-l-2 border-t-2" style={{ borderColor: c.glow }} />
+          <span className="absolute -bottom-px -right-px h-3 w-3 border-r-2 border-b-2" style={{ borderColor: c.glow }} />
+          <motion.div
+            initial={{ rotate: -180, scale: 0 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={{ duration: 0.6, type: 'spring' }}
+            className="w-16 h-16 rounded-full flex items-center justify-center text-3xl shrink-0"
             style={{
-              background: 'radial-gradient(circle, #ffeb70, #d4a020)',
-              boxShadow: '0 0 18px #ffd060',
+              background: `radial-gradient(circle, ${c.from}, ${c.to})`,
+              boxShadow: `0 0 24px ${c.glow}`,
             }}
           >
             {TIER_EMOJI[data.tier]}
-          </div>
-          <div>
-            <div className="text-[10px] tracking-widest text-cyan-glow">LOGRO DESBLOQUEADO</div>
-            <div className="text-base font-bold text-white">{data.name}</div>
-            <div className="text-xs text-cyan-glow">+{data.xp} XP · {data.tier}</div>
+          </motion.div>
+          <div className="flex-1">
+            <div className="text-[11px] tracking-[4px] font-bold" style={{ color: c.glow }}>
+              ⚠ LOGRO DESBLOQUEADO
+            </div>
+            <div className="text-lg font-bold text-white tracking-wide mt-0.5" style={{ textShadow: `0 0 10px ${c.glow}` }}>
+              {data.name}
+            </div>
+            <div className="text-sm font-semibold tracking-wider mt-0.5" style={{ color: c.glow }}>
+              +{data.xp} XP · {data.tier.toUpperCase()}
+            </div>
           </div>
         </motion.div>
       )}

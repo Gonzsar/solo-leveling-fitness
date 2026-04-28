@@ -10,7 +10,11 @@
       "Bash(npm install *)",
       "Bash(timeout 8 npm run dev)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(npx tailwindcss *)",
+      "Bash(npm run *)",
+      "Bash(git -C \"C:/Users/Usuario/OneDrive/Desktop/sololevelingapp\" log --oneline)",
+      "Bash(node -e \"console.log\\(Math.round\\(40 * Math.pow\\(1, 1.3\\)\\), Math.round\\(40 * Math.pow\\(10, 1.3\\)\\), Math.round\\(40 * Math.pow\\(66, 1.3\\)\\)\\)\")"
     ]
   }
 }

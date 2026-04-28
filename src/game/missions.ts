@@ -35,12 +35,25 @@ export async function ensureTodayLog() {
   return log;
 }
 
+export type MissionResult = {
+  baseXP: number;
+  bonusXP: number;
+  total: number;
+  leveledUp: boolean;
+  fromLevel: number;
+  toLevel: number;
+  rankChanged: boolean;
+  fromRank: string;
+  toRank: string;
+};
+
 // Mark a mission complete and award XP with streak multiplier
-export async function completeMission(missionId: string): Promise<{ baseXP: number; bonusXP: number; total: number }> {
+export async function completeMission(missionId: string): Promise<MissionResult> {
+  const empty: MissionResult = { baseXP: 0, bonusXP: 0, total: 0, leveledUp: false, fromLevel: 0, toLevel: 0, rankChanged: false, fromRank: '', toRank: '' };
   const log = await ensureTodayLog();
-  if (log.missionsCompleted.includes(missionId)) return { baseXP: 0, bonusXP: 0, total: 0 };
+  if (log.missionsCompleted.includes(missionId)) return empty;
   const def = DAILY_MISSIONS.find((m) => m.id === missionId);
-  if (!def) return { baseXP: 0, bonusXP: 0, total: 0 };
+  if (!def) return empty;
 
   const streak = log.streakDay;
   const mult = streakMultiplier(streak);
@@ -50,25 +63,36 @@ export async function completeMission(missionId: string): Promise<{ baseXP: numb
 
   log.missionsCompleted.push(missionId);
   log.xpEarnedToday += totalXP;
-  // Recompute "perfect"
   const coreIds = DAILY_MISSIONS.filter((m) => m.isCore).map((m) => m.id);
   log.perfect = coreIds.every((id) => log.missionsCompleted.includes(id));
 
   await upsertDailyLog(log);
 
-  // Apply XP to player
   const player = await getPlayer();
-  if (player) {
-    const result = applyXP(player.totalXP, totalXP, player.level);
-    await updatePlayer({
-      totalXP: result.totalXP,
-      currentXP: result.currentXP,
-      level: result.level,
-      rank: rankFromLevel(result.level),
-    });
-  }
+  if (!player) return { ...empty, baseXP, bonusXP, total: totalXP };
 
-  return { baseXP, bonusXP, total: totalXP };
+  const fromLevel = player.level;
+  const fromRank = player.rank;
+  const result = applyXP(player.totalXP, totalXP, player.level);
+  const toRank = rankFromLevel(result.level);
+  await updatePlayer({
+    totalXP: result.totalXP,
+    currentXP: result.currentXP,
+    level: result.level,
+    rank: toRank,
+  });
+
+  return {
+    baseXP,
+    bonusXP,
+    total: totalXP,
+    leveledUp: result.leveledUp,
+    fromLevel,
+    toLevel: result.level,
+    rankChanged: toRank !== fromRank,
+    fromRank,
+    toRank,
+  };
 }
 
 // Check newly unlocked achievements and dispatch notifications for each.

@@ -8,15 +8,15 @@ import { usePlayerStore } from '../../store/playerStore';
 import { playSound, vibrate } from '../../utils/feedback';
 
 const TIME_LABELS: Record<DailyMissionTime, string> = {
-  morning: '🌅 MAÑANA',
-  day: '☀️ DURANTE EL DÍA',
-  night: '🌙 NOCHE',
-  gym: '🏋️ DÍA DE GYM (EXTRA)',
+  morning: '— MAÑANA —',
+  day: '— DURANTE EL DÍA —',
+  night: '— NOCHE —',
+  gym: '— DÍA DE GYM · EXTRA —',
 };
 
 export function MissionList({ includeGym }: { includeGym: boolean }) {
   const [completed, setCompleted] = useState<string[]>([]);
-  const { showXP, showToast, showAchievement } = useNotifications();
+  const { showXP, showToast, showAchievement, showCinematic } = useNotifications();
   const reloadPlayer = usePlayerStore((s) => s.load);
 
   useEffect(() => {
@@ -27,14 +27,44 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
   }, []);
 
   const onComplete = async (id: string, name: string) => {
-    const { total } = await completeMission(id);
-    if (total > 0) {
-      showXP(total);
-      showToast({ label: '⚠ MISIÓN COMPLETADA', title: name, xp: total });
+    const r = await completeMission(id);
+    if (r.total > 0) {
+      showXP(r.total);
+      showToast({ label: '⚠ MISIÓN COMPLETADA', title: name, xp: r.total });
       playSound('mission');
       vibrate(40);
       setCompleted((c) => [...c, id]);
       await reloadPlayer();
+      // Level up cinematic
+      if (r.leveledUp) {
+        showCinematic({
+          type: 'levelUp',
+          bigText: '¡SUBISTE DE NIVEL!',
+          subText: `NIVEL ${r.fromLevel} → NIVEL ${r.toLevel}`,
+          fromValue: String(r.fromLevel),
+          toValue: String(r.toLevel),
+          questItalic: 'El sendero continúa',
+          durationMs: 4000,
+        });
+        playSound('level-up');
+        vibrate([60, 40, 80]);
+      }
+      // Rank up cinematic — fires AFTER level up (queued)
+      if (r.rankChanged) {
+        setTimeout(() => {
+          showCinematic({
+            type: 'rankUp',
+            bigText: '¡HAS ASCENDIDO!',
+            subText: `CAZADOR · RANGO ${r.toRank}`,
+            fromValue: r.fromRank,
+            toValue: r.toRank,
+            questItalic: 'El Sistema te observa con nuevos ojos',
+            durationMs: 5000,
+          });
+          playSound('rank-up');
+          vibrate([100, 60, 100, 60, 100]);
+        }, 4200);
+      }
       await pulseAchievementChecks(showAchievement);
     }
   };
@@ -48,8 +78,10 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
       {groups.map((time) => {
         const list = DAILY_MISSIONS.filter((m) => m.time === time);
         return (
-          <div key={time} className="mb-4">
-            <div className="text-xs tracking-widest text-cyan-glow mb-2">{TIME_LABELS[time]}</div>
+          <div key={time} className="mb-5">
+            <div className="text-sm font-bold tracking-[4px] text-cyan-glow mb-2.5 text-center" style={{ textShadow: '0 0 8px #2af' }}>
+              {TIME_LABELS[time]}
+            </div>
             {list.map((m) => (
               <MissionItem
                 key={m.id}

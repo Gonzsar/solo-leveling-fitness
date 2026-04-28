@@ -185,8 +185,10 @@ export function WorkoutScreen() {
           type: 'levelUp',
           bigText: '¡SUBISTE DE NIVEL!',
           subText: `NIVEL ${player.level} → NIVEL ${result.level}`,
+          fromValue: String(player.level),
+          toValue: String(result.level),
           questItalic: 'El sendero continúa',
-          durationMs: 2500,
+          durationMs: 4000,
         });
         playSound('level-up');
       }
