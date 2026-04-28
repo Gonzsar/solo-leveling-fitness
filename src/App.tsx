@@ -11,6 +11,7 @@ import { AchievementsScreen } from './screens/AchievementsScreen';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { BossScreen } from './screens/BossScreen';
 import { ChartsScreen } from './screens/ChartsScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 
 const Placeholder = ({ name }: { name: string }) => (
   <div className="p-8"><h1 className="text-2xl text-white">[{name}]</h1></div>
@@ -32,7 +33,7 @@ export default function App() {
         <Route path="/calendar" element={<CalendarScreen />} />
         <Route path="/boss" element={<BossScreen />} />
         <Route path="/charts" element={<ChartsScreen />} />
-        <Route path="/settings" element={<Placeholder name="SETTINGS" />} />
+        <Route path="/settings" element={<SettingsScreen />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </NotificationProvider>
