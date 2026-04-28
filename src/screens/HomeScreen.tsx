@@ -1,26 +1,45 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePlayerStore } from '../store/playerStore';
 import { SystemPanel } from '../components/system/SystemPanel';
 import { XPBar } from '../components/system/XPBar';
+import { SystemMessage } from '../components/system/SystemMessage';
 import { MissionList } from '../components/missions/MissionList';
 import { WeeklyMissionPanel } from '../components/missions/WeeklyMissionPanel';
 import { TabBar } from '../components/ui/TabBar';
 import { xpToNext } from '../game/xp';
 import { workoutDayName } from '../game/plan';
 import { computeCurrentStreak } from '../game/streak';
-import { useState } from 'react';
+import { pickMessage } from '../game/systemMessages';
 
 export function HomeScreen() {
   const player = usePlayerStore((s) => s.player);
   const [streak, setStreak] = useState(0);
+  const [morningMsg, setMorningMsg] = useState<string | null>(null);
   useEffect(() => { computeCurrentStreak().then(setStreak); }, []);
+  useEffect(() => {
+    // Show System morning message once per day (per browser session)
+    const k = 'morning-shown-' + new Date().toISOString().slice(0, 10);
+    if (!sessionStorage.getItem(k)) {
+      pickMessage('morning').then((m) => {
+        if (m) {
+          setMorningMsg(m);
+          sessionStorage.setItem(k, '1');
+        }
+      });
+    }
+  }, []);
   if (!player) return null;
   const nextXP = xpToNext(player.level);
   const todayWorkout = workoutDayName(new Date());
 
   return (
     <div className="min-h-screen pb-24 px-4 pt-4 max-w-md mx-auto">
+      {morningMsg && (
+        <div className="mb-3 text-center">
+          <SystemMessage text={morningMsg} />
+        </div>
+      )}
       <SystemPanel className="text-center">
         <div className="text-[10px] tracking-widest text-cyan-glow">⚠ CAZADOR RANGO {player.rank}</div>
         <div className="text-2xl font-bold text-white mt-1" style={{ textShadow: '0 0 10px #2af' }}>
