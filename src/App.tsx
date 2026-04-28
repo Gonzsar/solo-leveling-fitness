@@ -12,11 +12,15 @@ import { CalendarScreen } from './screens/CalendarScreen';
 import { BossScreen } from './screens/BossScreen';
 import { ChartsScreen } from './screens/ChartsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { checkMonthlyReset } from './utils/monthlyReset';
 
 export default function App() {
   const { player, loaded, load } = usePlayerStore();
   const loadSettings = useSettingsStore((s) => s.load);
-  useEffect(() => { load(); loadSettings(); }, [load, loadSettings]);
+  useEffect(() => {
+    load();
+    loadSettings().then(() => checkMonthlyReset());
+  }, [load, loadSettings]);
   if (!loaded) return <div className="p-8 text-cyan-glow">Cargando…</div>;
   if (!player) return <NotificationProvider><OnboardingScreen /></NotificationProvider>;
   return (
