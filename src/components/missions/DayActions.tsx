@@ -72,8 +72,8 @@ export function DayActions() {
         title="SIN PASES"
         message="No tenés Dungeon Pass disponibles este mes. Se regenera 1 al inicio de cada mes."
         variant="default"
+        infoOnly
         confirmLabel="ENTENDIDO"
-        cancelLabel="CERRAR"
         onConfirm={() => setDialog(null)}
         onCancel={() => setDialog(null)}
       />
@@ -100,8 +100,8 @@ export function DayActions() {
         title="LÍMITE ALCANZADO"
         message="Ya usaste 3 Sick Days este mes. Se reinician el próximo mes."
         variant="default"
+        infoOnly
         confirmLabel="ENTENDIDO"
-        cancelLabel="CERRAR"
         onConfirm={() => setDialog(null)}
         onCancel={() => setDialog(null)}
       />
@@ -130,8 +130,8 @@ export function DayActions() {
         title="DUNGEON PASS APLICADO"
         message="El día queda perdonado. El Sistema lo registra."
         variant="default"
+        infoOnly
         confirmLabel="CERRAR"
-        cancelLabel="CERRAR"
         onConfirm={() => setDialog(null)}
         onCancel={() => setDialog(null)}
       />
@@ -141,8 +141,8 @@ export function DayActions() {
         title="DÍA MARCADO"
         message="Reposá, Cazador. Mañana retomamos."
         variant="default"
+        infoOnly
         confirmLabel="CERRAR"
-        cancelLabel="CERRAR"
         onConfirm={() => setDialog(null)}
         onCancel={() => setDialog(null)}
       />

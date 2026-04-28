@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'sounds/*', 'exercises/*'],
+      includeAssets: ['icon.svg', 'favicon.svg', 'sounds/*', 'exercises/*'],
       manifest: {
         name: 'Solo Leveling Fitness',
         short_name: 'SL Fitness',
@@ -16,10 +16,11 @@ export default defineConfig({
         background_color: '#000000',
         display: 'standalone',
         orientation: 'portrait',
+        // SVG icon — sharp at any size. Supported in Chrome 95+, Safari 16+,
+        // Firefox 110+. Older browsers fall back to default app icon at install time.
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
         ],
       },
       workbox: {

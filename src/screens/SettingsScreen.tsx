@@ -115,8 +115,8 @@ export function SettingsScreen() {
         open={dialog === 'import-success'}
         title="IMPORTADO"
         message="Backup restaurado correctamente. Recargando la app…"
+        infoOnly
         confirmLabel="OK"
-        cancelLabel="OK"
         onConfirm={() => window.location.reload()}
         onCancel={() => window.location.reload()}
       />
@@ -126,8 +126,8 @@ export function SettingsScreen() {
         title="ERROR"
         message={`No se pudo importar el archivo: ${errMsg}`}
         variant="critical"
+        infoOnly
         confirmLabel="CERRAR"
-        cancelLabel="CERRAR"
         onConfirm={() => setDialog(null)}
         onCancel={() => setDialog(null)}
       />

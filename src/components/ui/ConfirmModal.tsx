@@ -8,6 +8,8 @@ type Props = {
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: 'default' | 'danger' | 'critical';
+  /** Single-button mode — for info/success/error dialogs that don't need a choice. */
+  infoOnly?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -43,7 +45,7 @@ const VARIANT_STYLES = {
 // Use variant 'critical' for the second-stage reset confirmation (blinking red).
 export function ConfirmModal({
   open, title, message, confirmLabel = 'CONFIRMAR', cancelLabel = 'CANCELAR',
-  variant = 'default', onConfirm, onCancel,
+  variant = 'default', infoOnly = false, onConfirm, onCancel,
 }: Props) {
   const v = VARIANT_STYLES[variant];
   return (
@@ -88,12 +90,14 @@ export function ConfirmModal({
             </div>
 
             <div className="flex gap-2">
-              <button
-                onClick={onCancel}
-                className="flex-1 py-2.5 border border-white/30 text-white/70 font-bold tracking-widest uppercase text-sm hover:bg-white/5 transition-colors"
-              >
-                {cancelLabel}
-              </button>
+              {!infoOnly && (
+                <button
+                  onClick={onCancel}
+                  className="flex-1 py-2.5 border border-white/30 text-white/70 font-bold tracking-widest uppercase text-sm hover:bg-white/5 transition-colors"
+                >
+                  {cancelLabel}
+                </button>
+              )}
               <button
                 onClick={onConfirm}
                 className={`flex-1 py-2.5 ${v.confirmBg} border ${v.confirmBorder} text-white font-bold tracking-widest uppercase text-sm hover:brightness-125 transition-all`}
