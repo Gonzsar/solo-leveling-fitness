@@ -20,3 +20,13 @@ body {
     linear-gradient(90deg, rgba(40, 200, 255, 0.06) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* === Modo Monarca === activated when html has .monarca-mode class.
+   Triggers once the Monarca achievement is unlocked.
+   Switches the cyan theme to violet/purple. */
+.monarca-mode body {
+  background-color: #0a0418;
+  background-image:
+    linear-gradient(rgba(168, 96, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 96, 255, 0.08) 1px, transparent 1px);
+}

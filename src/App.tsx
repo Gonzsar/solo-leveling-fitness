@@ -13,14 +13,45 @@ import { BossScreen } from './screens/BossScreen';
 import { ChartsScreen } from './screens/ChartsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { checkMonthlyReset } from './utils/monthlyReset';
+import { applyPendingPenalties } from './game/penalties';
+import { preloadSounds } from './utils/feedback';
+import { updatePlayer } from './db/repository';
+import { applyXP } from './game/xp';
+import { rankFromLevel } from './game/rank';
 
 export default function App() {
   const { player, loaded, load } = usePlayerStore();
   const loadSettings = useSettingsStore((s) => s.load);
   useEffect(() => {
+    preloadSounds();
     load();
     loadSettings().then(() => checkMonthlyReset());
   }, [load, loadSettings]);
+  // Apply pending penalties once player is loaded
+  useEffect(() => {
+    if (!player) return;
+    (async () => {
+      const { totalPenalty } = await applyPendingPenalties();
+      if (totalPenalty < 0) {
+        const result = applyXP(player.totalXP, totalPenalty, player.level);
+        await updatePlayer({
+          totalXP: result.totalXP,
+          currentXP: result.currentXP,
+          level: result.level,
+          rank: rankFromLevel(result.level),
+        });
+        await load();
+      }
+    })();
+  }, [player?.id, load]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Modo Monarca theme switch
+  useEffect(() => {
+    if (player?.monarchUnlocked) {
+      document.documentElement.classList.add('monarca-mode');
+    } else {
+      document.documentElement.classList.remove('monarca-mode');
+    }
+  }, [player?.monarchUnlocked]);
   if (!loaded) return <div className="p-8 text-cyan-glow">Cargando…</div>;
   if (!player) return <NotificationProvider><OnboardingScreen /></NotificationProvider>;
   return (
