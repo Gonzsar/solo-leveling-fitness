@@ -3,4 +3,5 @@ dist/
 .superpowers/
 .env
 .vercel/
+.vercel
 *.log
