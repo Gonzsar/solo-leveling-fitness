@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getTodaysWorkout } from '../data/workoutPlan';
+import { getTodaysWorkout, WORKOUT_PLAN } from '../data/workoutPlan';
+import type { WorkoutDay } from '../data/workoutPlan';
 import { EXERCISES } from '../data/exercises';
 import type { Exercise } from '../types/exercise';
 import type { ExerciseLog, SetLog, WorkoutSession, PR } from '../types';
@@ -30,7 +31,12 @@ export function WorkoutScreen() {
   const reload = usePlayerStore((s) => s.load);
   const { showXP, showAchievement, showCinematic } = useNotifications();
 
-  const todayWorkout = getTodaysWorkout();
+  const scheduled = getTodaysWorkout();
+  // User can opt in to an "extra day" workout on rest days.
+  const [extraSelection, setExtraSelection] = useState<WorkoutDay | null>(null);
+  const [showExtraPicker, setShowExtraPicker] = useState(false);
+  const todayWorkout = scheduled ?? extraSelection;
+  const isExtraDay = !scheduled && !!extraSelection;
   const [mode, setMode] = useState<'gym' | 'home' | null>(null);
   const [exerciseIdx, setExerciseIdx] = useState(0);
   const [setIdx, setSetIdx] = useState(0);
@@ -55,6 +61,38 @@ export function WorkoutScreen() {
   }, [currentExId, planEx]);
 
   if (!todayWorkout) {
+    // Rest day picker — show "DÍA EXTRA" entrypoint, then 3-day chooser
+    if (showExtraPicker) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-md mx-auto pb-24">
+          <div className="text-xs tracking-[5px] text-cyan-glow font-bold mb-3">⚠ ELEGIR ENTRENAMIENTO EXTRA</div>
+          <div className="text-base text-white/70 mb-5 text-center">¿Qué día querés hacer hoy?</div>
+          <div className="space-y-3 w-full">
+            {WORKOUT_PLAN.map((day) => (
+              <button
+                key={day.id}
+                onClick={() => { setExtraSelection(day); setShowExtraPicker(false); }}
+                className="w-full border-2 border-cyan-mid bg-cyan-deep/30 hover:bg-cyan-deep/50 p-4 text-left transition-colors relative"
+              >
+                <span className="absolute -top-px -left-px h-2.5 w-2.5 border-l border-t border-cyan-glow" />
+                <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-r border-b border-cyan-glow" />
+                <div className="text-[10px] tracking-[4px] text-cyan-glow font-bold uppercase">
+                  {day.primaryStat === 'strength' ? '💪 FUERZA' : day.primaryStat === 'vitality' ? '❤️ VITALIDAD' : '⚡ AGILIDAD'}
+                </div>
+                <div className="text-lg text-white font-bold font-rajdhani tracking-wide mt-1">"{day.name}"</div>
+                <div className="text-xs text-white/60 mt-1">{day.exercises.length} ejercicios · ~{day.warmupMinutes + day.cooldownMinutes + day.exercises.length * 8} min</div>
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => setShowExtraPicker(false)}
+            className="mt-6 px-6 py-2 border border-white/30 text-white/70 font-bold tracking-widest hover:bg-white/5 transition-colors"
+          >
+            ◂ VOLVER
+          </button>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen flex items-center justify-center p-6 max-w-md mx-auto">
         <div className="border-2 border-cyan-mid bg-cyan-deep/30 shadow-glow-cyan p-6 w-full text-center relative">
@@ -64,13 +102,22 @@ export function WorkoutScreen() {
           <div className="text-3xl mb-2">💤</div>
           <h1 className="text-xl text-white font-bold tracking-widest">DÍA DE DESCANSO</h1>
           <p className="text-sm text-cyan-glow mt-2">Hoy no es día de gym programado</p>
-          <p className="text-xs text-white/60 mt-1 tracking-wider">El próximo combate aguarda</p>
-          <button
-            onClick={() => navigate('/')}
-            className="mt-5 px-6 py-2 border border-cyan-mid text-cyan-glow font-bold tracking-widest hover:bg-cyan-deep/40 transition-colors"
-          >
-            ▸ VOLVER
-          </button>
+          <p className="text-xs text-white/60 mt-1 tracking-wider">¿Tenés ganas igual? Podés sumar un día extra.</p>
+          <div className="mt-5 space-y-2.5">
+            <button
+              onClick={() => setShowExtraPicker(true)}
+              className="block w-full px-6 py-3 bg-cyan-deep border-2 border-cyan-glow text-white font-bold tracking-widest hover:brightness-125 transition-all"
+              style={{ boxShadow: '0 0 14px rgba(108,221,255,0.4)' }}
+            >
+              ⚔ HACER DÍA EXTRA
+            </button>
+            <button
+              onClick={() => navigate('/')}
+              className="block w-full px-6 py-2 border border-white/30 text-white/70 font-bold tracking-widest hover:bg-white/5 transition-colors"
+            >
+              ◂ VOLVER
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -81,6 +128,9 @@ export function WorkoutScreen() {
     return (
       <div className="min-h-screen p-4 max-w-md mx-auto flex flex-col items-center justify-center">
         <div className="text-[10px] tracking-widest text-cyan-glow mb-2">⚠ ELEGIR MODO DE ENTRENAMIENTO</div>
+        {isExtraDay && (
+          <div className="text-[10px] tracking-[3px] text-yellow-300 font-bold mb-1">★ DÍA EXTRA</div>
+        )}
         <div className="text-2xl font-bold text-white mb-1 font-rajdhani">"{todayWorkout.name}"</div>
         <div className="text-xs text-white/60 mb-6">{todayWorkout.exercises.length} ejercicios · ~75 min</div>
         <div className="space-y-3 w-full">
@@ -215,6 +265,7 @@ export function WorkoutScreen() {
     <div className="min-h-screen p-4 max-w-md mx-auto pb-8">
       <div className="text-center text-[10px] tracking-widest text-cyan-glow">
         EJERCICIO {exerciseIdx + 1} / {exercises.length} · {mode === 'home' ? '🏠 MODO CASA' : '🏋️ MODO GYM'}
+        {isExtraDay && <span className="text-yellow-300 ml-2">· ★ EXTRA</span>}
       </div>
       <div className="text-center text-base font-semibold text-white mt-1 font-rajdhani">
         {currentEx.name.toUpperCase()}
