@@ -57,20 +57,24 @@ export function WeeklyMissionPanel() {
   if (!assign) return null;
 
   return (
-    <SystemPanel className="mt-4">
-      <div className="text-[10px] tracking-widest text-cyan-glow mb-2">📆 MISIONES SEMANALES</div>
+    <SystemPanel className="mt-5 py-4">
+      <div className="text-sm font-bold tracking-[4px] text-cyan-glow mb-3 text-center" style={{ textShadow: '0 0 8px #2af' }}>
+        — MISIONES SEMANALES —
+      </div>
       {assign.missions.map((m) => {
         const def = WEEKLY_MISSIONS.find((w) => w.id === m.id);
         if (!def) return null;
         return (
-          <div key={m.id} className={`border-l-2 ${TIER_COLOR[m.tier]} bg-cyan-deep/30 p-2 mb-1.5 ${m.completed ? 'opacity-50' : ''}`}>
-            <div className="flex justify-between text-xs">
-              <span className="text-white">{TIER_EMOJI[m.tier]} {def.name}</span>
-              <span className="text-cyan-glow">+{def.xpReward}</span>
+          <div key={m.id} className={`border-l-2 ${TIER_COLOR[m.tier]} bg-cyan-deep/40 px-3 py-2.5 mb-2 ${m.completed ? 'opacity-50 line-through' : ''}`}>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-white font-rajdhani font-semibold tracking-wide uppercase">
+                {TIER_EMOJI[m.tier]} {def.name}
+              </span>
+              <span className="text-sm text-cyan-glow font-bold tracking-wider shrink-0 ml-2">+{def.xpReward}</span>
             </div>
-            <div className="text-[10px] text-white/60">{def.description}</div>
-            <div className="h-1 bg-cyan-deep/70 mt-1">
-              <div className="h-full bg-cyan-glow" style={{ width: `${Math.min(100, m.progress * 100)}%` }} />
+            <div className="text-xs text-white/70 mt-0.5 font-rajdhani">{def.description}</div>
+            <div className="h-1.5 bg-cyan-deep/70 mt-2 rounded-sm overflow-hidden">
+              <div className="h-full bg-cyan-glow transition-all" style={{ width: `${Math.min(100, m.progress * 100)}%`, boxShadow: '0 0 6px #6df' }} />
             </div>
           </div>
         );
