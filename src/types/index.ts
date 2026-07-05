@@ -64,6 +64,11 @@ export type PR = {
   date: string;
 };
 
+export type WeighIn = {
+  date: string; // YYYY-MM-DD (one per day; re-weighing overwrites)
+  kg: number;
+};
+
 export type WeeklyMissionTier = 'medium' | 'hard' | 'epic';
 export type WeeklyMissionAssignment = {
   weekStart: string; // YYYY-MM-DD of Monday

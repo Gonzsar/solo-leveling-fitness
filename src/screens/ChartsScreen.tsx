@@ -11,10 +11,17 @@ export function ChartsScreen() {
 
   useEffect(() => {
     (async () => {
+      // Weight chart: prefer explicit weigh-ins; fall back to boss records.
+      const weighIns = await db.weighIns.orderBy('date').toArray();
       const bosses = await db.bosses.toArray();
-      const wd = bosses.map((b) => ({ date: b.monthYear, kg: b.weight }));
-      if (player) wd.unshift({ date: player.startDate.slice(0, 7), kg: player.startWeight });
-      setWeightData(wd.sort((a, b) => a.date.localeCompare(b.date)));
+      const points = new Map<string, number>();
+      if (player) points.set(player.startDate.slice(0, 10), player.startWeight);
+      for (const b of bosses) points.set(b.monthYear + '-28', b.weight);
+      for (const w of weighIns) points.set(w.date, w.kg);
+      const wd = [...points.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([date, kg]) => ({ date: date.slice(5), kg }));
+      setWeightData(wd);
 
       const logs = await db.dailyLogs.orderBy('date').reverse().limit(60).toArray();
       setXpData(logs.reverse().map((l) => ({ date: l.date.slice(5), xp: l.xpEarnedToday })));

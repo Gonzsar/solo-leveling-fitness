@@ -46,6 +46,7 @@ export function WorkoutScreen() {
   const [swapTarget, setSwapTarget] = useState<Exercise | null>(null);
   const [exerciseOverrides, setExerciseOverrides] = useState<Record<number, string>>({});
   const [suggestedWeight, setSuggestedWeight] = useState<number>(0);
+  const [previousSet, setPreviousSet] = useState<{ weight: number; reps: number } | null>(null);
   const [startTime] = useState(Date.now());
 
   // The active exercise list depends on mode (gym uses .exercises, home uses .homeExercises)
@@ -58,6 +59,19 @@ export function WorkoutScreen() {
   useEffect(() => {
     if (!currentExId || !planEx) return;
     suggestWeight(currentExId, planEx.setSpec.weightKg).then(setSuggestedWeight);
+    // Look up the top set of this exercise from the most recent session that included it
+    (async () => {
+      const recent = await db.sessions.orderBy('date').reverse().limit(12).toArray();
+      for (const s of recent) {
+        const log = s.exercises.find((e) => e.exerciseId === currentExId);
+        if (log && log.sets.length > 0) {
+          const top = log.sets.reduce((a, b) => (b.weight > a.weight ? b : a));
+          setPreviousSet({ weight: top.weight, reps: top.reps });
+          return;
+        }
+      }
+      setPreviousSet(null);
+    })();
   }, [currentExId, planEx]);
 
   if (!todayWorkout) {
@@ -282,6 +296,7 @@ export function WorkoutScreen() {
             totalSets={planEx.sets}
             initialWeight={suggestedWeight}
             initialReps={initialReps}
+            previous={previousSet}
             onComplete={completeSet}
           />
         )}

@@ -1,7 +1,17 @@
 import { db } from './schema';
-import type { Player, DailyLog, WorkoutSession, Settings } from '../types';
+import type { Player, DailyLog, WorkoutSession, Settings, WeighIn } from '../types';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
+
+// WEIGH-INS
+export async function addWeighIn(kg: number): Promise<void> {
+  await db.weighIns.put({ date: today(), kg });
+  await updatePlayer({ currentWeight: kg });
+}
+
+export async function getWeighIns(): Promise<WeighIn[]> {
+  return db.weighIns.orderBy('date').toArray();
+}
 
 // PLAYER
 export async function getPlayer(): Promise<Player | undefined> {
@@ -78,8 +88,9 @@ export async function exportAll(): Promise<string> {
     bosses: await db.bosses.toArray(),
     systemMessages: await db.systemMessages.toArray(),
     settings: await db.settings.toArray(),
+    weighIns: await db.weighIns.toArray(),
     exportedAt: new Date().toISOString(),
-    version: 1,
+    version: 3,
   };
   return JSON.stringify(data, null, 2);
 }

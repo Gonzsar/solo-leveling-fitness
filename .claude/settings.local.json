@@ -14,7 +14,8 @@
       "Bash(npx tailwindcss *)",
       "Bash(npm run *)",
       "Bash(git -C \"C:/Users/Usuario/OneDrive/Desktop/sololevelingapp\" log --oneline)",
-      "Bash(node -e \"console.log\\(Math.round\\(40 * Math.pow\\(1, 1.3\\)\\), Math.round\\(40 * Math.pow\\(10, 1.3\\)\\), Math.round\\(40 * Math.pow\\(66, 1.3\\)\\)\\)\")"
+      "Bash(node -e \"console.log\\(Math.round\\(40 * Math.pow\\(1, 1.3\\)\\), Math.round\\(40 * Math.pow\\(10, 1.3\\)\\), Math.round\\(40 * Math.pow\\(66, 1.3\\)\\)\\)\")",
+      "Bash(vercel --version)"
     ]
   }
 }

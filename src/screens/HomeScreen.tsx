@@ -5,6 +5,7 @@ import { SystemPanel } from '../components/system/SystemPanel';
 import { XPBar } from '../components/system/XPBar';
 import { SystemMessage } from '../components/system/SystemMessage';
 import { MissionList } from '../components/missions/MissionList';
+import { DailyTracker } from '../components/missions/DailyTracker';
 import { WeeklyMissionPanel } from '../components/missions/WeeklyMissionPanel';
 import { DayActions } from '../components/missions/DayActions';
 import { xpToNext } from '../game/xp';
@@ -70,6 +71,8 @@ export function HomeScreen() {
       <div className="mt-4">
         <MissionList includeGym={!!todayWorkout} />
       </div>
+
+      <DailyTracker />
 
       <DayActions />
 

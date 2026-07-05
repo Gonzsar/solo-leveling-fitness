@@ -6,6 +6,7 @@ import { ensureTodayLog, completeMission, pulseAchievementChecks } from '../../g
 import { useNotifications } from '../system/NotificationProvider';
 import { usePlayerStore } from '../../store/playerStore';
 import { playSound, vibrate } from '../../utils/feedback';
+import { TRACKER_MISSION_IDS } from './DailyTracker';
 import { GymDayAnnouncement } from '../system/GymDayAnnouncement';
 import { getTodaysWorkout } from '../../data/workoutPlan';
 
@@ -103,7 +104,8 @@ export function MissionList({ includeGym }: { includeGym: boolean }) {
     <>
       <div>
         {groups.map((time) => {
-          const list = DAILY_MISSIONS.filter((m) => m.time === time);
+          // Numeric missions (calories/water/steps) are handled by DailyTracker, not tap.
+          const list = DAILY_MISSIONS.filter((m) => m.time === time && !TRACKER_MISSION_IDS.includes(m.id));
           return (
             <div key={time} className="mb-5">
               <div className="text-sm font-bold tracking-[4px] text-cyan-glow mb-2.5 text-center" style={{ textShadow: '0 0 8px #2af' }}>
