@@ -19,6 +19,7 @@ import { usePlayerStore } from '../store/playerStore';
 import { useNotifications } from '../components/system/NotificationProvider';
 import { pulseAchievementChecks } from '../game/missions';
 import { playSound, vibrate } from '../utils/feedback';
+import { scheduleBackup } from '../sync/cloudSync';
 
 const SET_XP = 12;
 const SESSION_BONUS = 150;
@@ -272,6 +273,7 @@ export function WorkoutScreen() {
     }
     showAchievement({ name: 'Sesión completada', tier: 'silver', xp: SESSION_BONUS });
     await pulseAchievementChecks(showAchievement);
+    void scheduleBackup(2000); // cloud backup after finishing a workout (no-op if sync off)
     setTimeout(() => navigate('/'), 3500);
   };
 

@@ -17,6 +17,7 @@ import { TabBar } from './components/ui/TabBar';
 import { checkMonthlyReset } from './utils/monthlyReset';
 import { applyPendingPenalties } from './game/penalties';
 import { preloadSounds } from './utils/feedback';
+import { pushBackup } from './sync/cloudSync';
 import { updatePlayer } from './db/repository';
 import { applyXP } from './game/xp';
 import { rankFromLevel } from './game/rank';
@@ -54,6 +55,14 @@ export default function App() {
       document.documentElement.classList.remove('monarca-mode');
     }
   }, [player?.monarchUnlocked]);
+  // Cloud auto-backup: push when the app goes to background + every 3 minutes.
+  // pushBackup() is a no-op until the user configures sync in Settings.
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') void pushBackup(); };
+    document.addEventListener('visibilitychange', onHide);
+    const iv = setInterval(() => { void pushBackup(); }, 3 * 60 * 1000);
+    return () => { document.removeEventListener('visibilitychange', onHide); clearInterval(iv); };
+  }, []);
   if (!loaded) return <div className="p-8 text-cyan-glow">Cargando…</div>;
   if (!player) return <NotificationProvider><OnboardingScreen /></NotificationProvider>;
   return (

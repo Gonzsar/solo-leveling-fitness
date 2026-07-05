@@ -4,6 +4,7 @@ import { usePlayerStore } from '../store/playerStore';
 import { SystemPanel } from '../components/system/SystemPanel';
 import { Button } from '../components/ui/Button';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
+import { CloudBackupPanel } from '../components/settings/CloudBackupPanel';
 import { exportAll, importAll, resetAll } from '../db/repository';
 
 type DialogKind =
@@ -79,8 +80,10 @@ export function SettingsScreen() {
         <div className="text-sm text-white">🤒 Sick days · <span className="text-yellow-300 font-bold">{settings.sickDaysUsedThisMonth} / 3 usados</span></div>
       </SystemPanel>
 
+      <CloudBackupPanel />
+
       <SystemPanel className="mt-4 py-4">
-        <div className="text-xs tracking-[3px] text-cyan-glow font-bold mb-3">— DATOS —</div>
+        <div className="text-xs tracking-[3px] text-cyan-glow font-bold mb-3">— DATOS (BACKUP MANUAL) —</div>
         <Button onClick={onExport} variant="secondary" className="w-full mb-3">📥 EXPORTAR BACKUP</Button>
         <textarea
           value={importText}
